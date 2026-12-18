@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solstice Table — Duel of the Four Seasons</title>
+<meta name="description" content="A bright four-seasons card duel against Madame Equinox. Twelve months, one table, every season on your side — if you play it right.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main id="stage">
+  <!-- ======================= TITLE ======================= -->
+  <section id="screen-title" class="screen">
+    <div class="title-orbit" aria-hidden="true">
+      <span class="orbit-badge spring" title="Spring">✿</span>
+      <span class="orbit-badge summer" title="Summer">☀</span>
+      <span class="orbit-badge autumn" title="Autumn">🍂</span>
+      <span class="orbit-badge winter" title="Winter">❄</span>
+      <div class="title-sun"></div>
+    </div>
+    <h1 class="game-title">SOLSTICE<span>TABLE</span></h1>
+    <p class="game-subtitle">Duel of the Four Seasons</p>
+    <p class="title-blurb">
+      Twelve months. One bright table. Madame Equinox deals the year against you —
+      strike with the season in power, guard against her telegraphed hand,
+      and bloom three cards of one season for a burst of light.
+    </p>
+    <div class="difficulty-row" role="group" aria-label="Difficulty">
+      <button class="diff-btn" data-diff="breeze">🌱 Breeze<span>her first spring</span></button>
+      <button class="diff-btn selected" data-diff="equinox">☀️ Equinox<span>the fair duel</span></button>
+      <button class="diff-btn" data-diff="tempest">🌩 Tempest<span>she brings storms</span></button>
+    </div>
+    <button id="btn-start" class="big-btn">▶&nbsp; Sit at the Table</button>
+    <div class="title-how">
+      <div><b>☀ Sunlight</b> pays for cards — it grows each month.</div>
+      <div><b>✿ Season in power</b> adds +2 to matching cards.</div>
+      <div><b>🌸 Harmony</b> — 3 cards of one season in a turn: +5 damage, heal 2.</div>
+      <div><b>👁 Her intent</b> is face-up. Guard before she strikes.</div>
+    </div>
+    <p class="title-keys">Mouse or keys <kbd>1</kbd>–<kbd>8</kbd> select · <kbd>Enter</kbd> play · <kbd>E</kbd> end turn · <kbd>H</kbd> help · <kbd>M</kbd> sound</p>
+  </section>
+
+  <!-- ======================= TABLE ======================= -->
+  <section id="screen-table" class="screen hidden">
+    <header id="topbar">
+      <div class="brand">☀ SOLSTICE TABLE</div>
+      <div id="month-banner">
+        <span id="month-name">Month 1 · March</span>
+        <span id="season-chip" class="season-chip spring">✿ Spring in power · +2</span>
+      </div>
+      <div class="top-actions">
+        <span id="seed-label" title="Match seed"></span>
+        <button id="btn-help" class="icon-btn" title="Help (H)">?</button>
+        <button id="btn-sound" class="icon-btn" title="Sound (M)">♪</button>
+        <button id="btn-quit" class="icon-btn" title="Back to title">✕</button>
+      </div>
+    </header>
+
+    <div id="year-track" aria-label="The twelve months"></div>
+
+    <!-- Opponent -->
+    <div id="foe-row" class="duelist-row">
+      <div id="foe-portrait" class="portrait foe"></div>
+      <div class="duelist-info">
+        <div class="duelist-name">Madame Equinox <span id="foe-title">Keeper of the Turning Year</span></div>
+        <div class="hp-wrap"><div id="foe-hp-bar" class="hp-bar foe"></div><span id="foe-hp-text" class="hp-text"></span></div>
+        <div class="stat-pills">
+          <span id="foe-shield" class="pill shield"></span>
+          <span id="foe-hand-count" class="pill"></span>
+          <span id="foe-deck-count" class="pill"></span>
+        </div>
+      </div>
+      <div id="intent-box">
+        <div class="intent-label">👁 Her intent</div>
+        <div id="intent-card"></div>
+        <div id="intent-text"></div>
+      </div>
+      <div id="foe-hand" class="foe-hand" aria-label="Opponent hand, face down"></div>
+    </div>
+
+    <!-- Middle: played cards + log + harmony -->
+    <div id="mid-row">
+      <div id="played-zone">
+        <div class="zone-label">On the table</div>
+        <div id="played-cards"></div>
+      </div>
+      <div id="harmony-box">
+        <div class="zone-label">Harmony this turn</div>
+        <div id="harmony-pips"></div>
+        <div id="harmony-hint">3 of one season = Bloom 🌸</div>
+      </div>
+      <div id="log-box">
+        <div class="zone-label">The year's tale</div>
+        <ul id="log"></ul>
+      </div>
+    </div>
+
+    <!-- Player -->
+    <div id="player-row" class="duelist-row">
+      <div id="player-portrait" class="portrait player"></div>
+      <div class="duelist-info">
+        <div class="duelist-name">You <span id="player-title">Challenger of the Seasons</span></div>
+        <div class="hp-wrap"><div id="player-hp-bar" class="hp-bar player"></div><span id="player-hp-text" class="hp-text"></span></div>
+        <div class="stat-pills">
+          <span id="player-shield" class="pill shield"></span>
+          <span id="player-deck-count" class="pill"></span>
+          <span id="score-pill" class="pill score"></span>
+        </div>
+      </div>
+      <div id="sunlight-box">
+        <div class="zone-label">☀ Sunlight</div>
+        <div id="sunlight-pips"></div>
+        <div id="sunlight-text"></div>
+      </div>
+      <button id="btn-end" class="big-btn end-btn">End Turn ➜<span id="end-hint">she plays next</span></button>
+    </div>
+
+    <div id="hand" aria-label="Your hand"></div>
+    <p id="hand-hint">Click a card to play it · keys <kbd>1</kbd>–<kbd>8</kbd> + <kbd>Enter</kbd> · <kbd>E</kbd> end turn</p>
+  </section>
+
+  <!-- ======================= END ======================= -->
+  <section id="screen-end" class="screen hidden">
+    <div id="end-art"></div>
+    <h2 id="end-title">Victory</h2>
+    <p id="end-blurb"></p>
+    <div id="end-stats"></div>
+    <div class="end-actions">
+      <button id="btn-rematch" class="big-btn">↻&nbsp; Rematch</button>
+      <button id="btn-title" class="big-btn ghost">Title Screen</button>
+    </div>
+    <p class="title-keys">Press <kbd>R</kbd> for a rematch</p>
+  </section>
+
+  <!-- ======================= HELP ======================= -->
+  <div id="help-overlay" class="hidden" role="dialog" aria-label="How to play">
+    <div class="help-card">
+      <h3>How the Solstice Table works</h3>
+      <ul>
+        <li><b>Goal.</b> Bring Madame Equinox to 0 health before the year ends — or finish December with more health than her.</li>
+        <li><b>Months.</b> Each round is a month. The season in power rotates Spring → Summer → Autumn → Winter and grants <b>+2 power</b> to matching cards.</li>
+        <li><b>Sunlight ☀</b> is your energy. It refills and grows as the year turns: 3 in spring, up to 6 by winter.</li>
+        <li><b>Guard cards (1–3)</b> raise a shield. <b>Strike cards (4–7)</b> deal their rank in damage. <b>Grand cards (8–10)</b> strike and grant a season gift — Spring heals, Summer kindles sunlight, Autumn draws, Winter shields.</li>
+        <li><b>Solstice ☀</b> is wild: damage and healing, always in season. <b>Eclipse 🌑</b> shatters her shield, then strikes hard.</li>
+        <li><b>Harmony 🌸.</b> Play three cards of one season in a single turn and the table blooms: +5 damage and heal 2.</li>
+        <li><b>Her intent 👁</b> shows the first card she will play. If it is a heavy strike, guard first.</li>
+        <li><b>Keys.</b> 1–8 select, Enter plays, E ends the turn, H help, M sound, R rematch.</li>
+      </ul>
+      <button id="btn-help-close" class="big-btn">Back to the Table</button>
+    </div>
+  </div>
+
+  <div id="fx-layer" aria-hidden="true"></div>
+  <div id="toast" class="hidden"></div>
+</main>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
